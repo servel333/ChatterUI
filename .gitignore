@@ -1,0 +1,22 @@
+# spell:words  fvmrc pycache
+
+**/*[.-]ignore
+**/*[.-]ignore[.-]*
+
+**/*[.-]local
+**/*[.-]local[.-]*
+
+tmp
+
+## Python
+
+__pycache__
+/.venv/
+
+## Syncthing
+
+**/*sync-conflict*
+
+## Agent Skills
+
+/skills-lock.json
