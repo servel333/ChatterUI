@@ -3,13 +3,14 @@ import { and, asc, desc, eq, gte, inArray, like, notExists, notInArray, sql } fr
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite'
 import { Asset } from 'expo-asset'
 import * as DocumentPicker from 'expo-document-picker'
-import { Paths } from 'expo-file-system'
+import { File, Paths } from 'expo-file-system'
 import { useEffect } from 'react'
 import { z } from 'zod'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
 import { db as database } from '@db'
+import type { CharacterSource } from '@lib/api/sources'
 import { Tokenizer } from '@lib/engine/Tokenizer'
 import { Storage } from '@lib/enums/Storage'
 import {
@@ -820,6 +821,47 @@ export namespace Characters {
             Logger.errorToast('Failed to create character')
             Logger.error(`${e}`)
         }
+    }
+
+    /**
+     * Imports a character card fetched from any CharacterSourceProvider
+     * (`lib/api/sources`). Sources expose card data as JSON, so this goes
+     * straight into the DB rather than round-tripping through a PNG -- the
+     * avatar is downloaded separately, purely for display.
+     */
+    export const createCharacterFromSourceCard = async (fetched: CharacterSource.FetchedCard) => {
+        let avatarUri: string | undefined
+        if (fetched.avatarUrl) {
+            try {
+                const file = await File.downloadFileAsync(fetched.avatarUrl, Paths.cache)
+                avatarUri = file.uri
+            } catch (e) {
+                Logger.warn(`Avatar download failed from '${fetched.avatarUrl}': ${e}`)
+            }
+        }
+
+        const card: CharacterCardV2 = {
+            spec: 'chara_card_v2',
+            spec_version: '2.0',
+            data: {
+                name: fetched.data.name,
+                description: fetched.data.description ?? '',
+                personality: fetched.data.personality ?? '',
+                scenario: fetched.data.scenario ?? '',
+                first_mes: fetched.data.first_mes ?? '',
+                mes_example: fetched.data.mes_example ?? '',
+                creator_notes: fetched.data.creator_notes ?? '',
+                system_prompt: fetched.data.system_prompt ?? '',
+                post_history_instructions: fetched.data.post_history_instructions ?? '',
+                creator: fetched.data.creator ?? '',
+                character_version: fetched.data.character_version ?? '',
+                alternate_greetings: fetched.data.alternate_greetings ?? [],
+                tags: fetched.data.tags ?? [],
+            },
+        }
+
+        Logger.info(`Creating new character: ${card.data.name}`)
+        return db.mutate.createCharacter(card, avatarUri)
     }
 
     const createCharacterFromV1JSON = async (data: any, uri: string | undefined = undefined) => {

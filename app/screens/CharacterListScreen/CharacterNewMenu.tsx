@@ -68,6 +68,14 @@ const CharacterNewMenu: React.FC<CharacterNewMenuProps> = ({ nowLoading, setNowL
                         },
                         icon: 'edit',
                     },
+                    {
+                        label: 'Browse Chub.ai',
+                        onPress: (close) => {
+                            router.push('/screens/ChubBrowseScreen')
+                            close()
+                        },
+                        icon: 'search1',
+                    },
                 ]}
                 placement="bottom"
             />
