@@ -35,7 +35,10 @@ export const fetchWithRateLimitRetry = async (
     label = url
 ): Promise<Response> => {
     for (let attempt = 0; ; attempt++) {
+        Logger.debug(`[${label}] ${init?.method ?? 'GET'} ${url}`)
+        const startMs = Date.now()
         const response = await fetch(url, init)
+        Logger.debug(`[${label}] -> ${response.status} in ${Date.now() - startMs}ms`)
         if (response.status !== 429 || attempt >= MAX_RETRIES) return response
 
         const retryAfterMs = parseRetryAfterMs(response.headers.get('retry-after'))

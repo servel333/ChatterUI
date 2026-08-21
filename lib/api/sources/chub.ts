@@ -82,8 +82,10 @@ const search = async ({
             Logger.error(`Chub search failed (${response.status}): ${url}`)
             return { items: [] }
         }
-        const data = await response.json()
-        const nodes: ChubSearchNode[] = data?.nodes ?? []
+        const payload = await response.json()
+        const nodes: ChubSearchNode[] = payload?.data?.nodes ?? []
+        const count: number | undefined = payload?.data?.count
+        Logger.debug(`Chub search: ${nodes.length} nodes, count=${count}`)
         return {
             items: nodes.map((node) => ({
                 id: node.fullPath,
@@ -91,6 +93,7 @@ const search = async ({
                 tagline: node.tagline,
                 avatarUrl: node.avatar_url,
             })),
+            hasMore: count !== undefined ? page * 20 < count : nodes.length === 20,
         }
     } catch (e) {
         Logger.error(`Chub search request failed: ${e}`)
