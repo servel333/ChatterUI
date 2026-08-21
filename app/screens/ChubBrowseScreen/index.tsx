@@ -4,7 +4,11 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 
 import ThemedTextInput from '@components/input/ThemedTextInput'
 import HeaderTitle from '@components/views/HeaderTitle'
-import { CharacterSourceRegistry, type CharacterSource } from '@lib/api/sources'
+import {
+    CharacterSourceRegistry,
+    markSourceItemImported,
+    type CharacterSource,
+} from '@lib/api/sources'
 import { Characters } from '@lib/state/Characters'
 import { Logger } from '@lib/state/Logger'
 import { Theme } from '@lib/theme/ThemeManager'
@@ -43,6 +47,7 @@ const ChubBrowseScreen = () => {
                 return
             }
             await Characters.createCharacterFromSourceCard(fetched)
+            markSourceItemImported(SOURCE_ID, item.id)
             Logger.infoToast(`Imported '${item.name}'`)
         } finally {
             setImportingId(undefined)
@@ -75,6 +80,7 @@ const ChubBrowseScreen = () => {
                 renderItem={({ item }) => (
                     <ChubResultItem
                         item={item}
+                        sourceId={SOURCE_ID}
                         importing={importingId !== undefined}
                         onImport={handleImport}
                     />

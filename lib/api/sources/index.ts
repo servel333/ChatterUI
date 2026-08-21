@@ -5,3 +5,4 @@ CharacterSourceRegistry.register(ChubProvider)
 
 export { CharacterSourceRegistry } from './registry'
 export type { CharacterSource } from './types'
+export { markSourceItemImported, useIsSourceItemImported } from './importedTracker'

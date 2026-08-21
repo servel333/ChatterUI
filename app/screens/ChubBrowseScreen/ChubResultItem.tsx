@@ -1,18 +1,20 @@
 import { StyleSheet, Text, View } from 'react-native'
 
-import Avatar from '@components/views/Avatar'
 import ThemedButton from '@components/buttons/ThemedButton'
-import type { CharacterSource } from '@lib/api/sources'
+import Avatar from '@components/views/Avatar'
+import { useIsSourceItemImported, type CharacterSource } from '@lib/api/sources'
 import { Theme } from '@lib/theme/ThemeManager'
 
 type ChubResultItemProps = {
     item: CharacterSource.SearchItem
+    sourceId: string
     importing: boolean
     onImport: (item: CharacterSource.SearchItem) => void
 }
 
-const ChubResultItem: React.FC<ChubResultItemProps> = ({ item, importing, onImport }) => {
+const ChubResultItem: React.FC<ChubResultItemProps> = ({ item, sourceId, importing, onImport }) => {
     const styles = useStyles()
+    const imported = useIsSourceItemImported(sourceId, item.id)
 
     return (
         <View style={styles.container}>
@@ -26,9 +28,10 @@ const ChubResultItem: React.FC<ChubResultItemProps> = ({ item, importing, onImpo
                         {item.tagline}
                     </Text>
                 )}
+                {imported && <Text style={styles.importedTag}>Already imported</Text>}
             </View>
             <ThemedButton
-                label="Import"
+                label={imported ? 'Re-import' : 'Import'}
                 variant="secondary"
                 disabled={importing}
                 onPress={() => onImport(item)}
@@ -72,6 +75,12 @@ const useStyles = () => {
             marginTop: spacing.s,
             fontSize: fontSize.s,
             color: color.text._500,
+        },
+
+        importedTag: {
+            marginTop: spacing.s,
+            fontSize: fontSize.s,
+            color: color.primary._500,
         },
     })
 }
