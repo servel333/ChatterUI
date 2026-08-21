@@ -1,4 +1,4 @@
-.PHONY: help install start device android android-dev ios web \
+.PHONY: help install start device device-release android android-dev android-release ios web \
 	prebuild prebuild-android lint lint-fix format test migrate \
 	apk clean doctor devices logs
 
@@ -6,9 +6,11 @@ help:
 	@echo "Common targets:"
 	@echo "  install         - npm install"
 	@echo "  start           - expo start (scan QR with Expo Go, or press 'a')"
-	@echo "  device          - build and run on the connected/USB-debugging phone (adb)"
-	@echo "  android         - expo run:android (emulator or connected device)"
+	@echo "  device          - build and run DEBUG on the connected phone (needs Metro running to work after install)"
+	@echo "  device-release  - build and run RELEASE on the connected phone (standalone, no Metro needed)"
+	@echo "  android         - expo run:android, debug variant (needs Metro running afterward)"
 	@echo "  android-dev     - dev-client build/run on android (APP_VARIANT=development)"
+	@echo "  android-release - expo run:android, release variant (JS bundled in, standalone)"
 	@echo "  ios             - expo run:ios"
 	@echo "  web             - expo start --web"
 	@echo "  prebuild        - expo prebuild --clean (development variant)"
@@ -32,11 +34,21 @@ start:
 
 # Run on your phone over USB: enable Developer Options + USB debugging on the
 # phone, plug it in, confirm it shows in `make devices`, then run this.
+# NOTE: debug builds load JS from Metro at runtime -- closing the `make`/expo
+# process (or its Metro server) is why the app then complains it needs a dev
+# backend and refuses to open. Use `device-release`/`android-release` for a
+# build that has the JS bundled in and runs standalone.
 device: devices
 	npx expo run:android --device
 
+device-release: devices
+	npx expo run:android --device --variant release
+
 android:
 	npx expo run:android
+
+android-release:
+	npx expo run:android --variant release
 
 android-dev:
 	cross-env APP_VARIANT=development npx expo run:android
