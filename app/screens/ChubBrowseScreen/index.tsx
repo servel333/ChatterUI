@@ -69,7 +69,7 @@ const ChubBrowseScreen = () => {
                 onSubmitEditing={runSearch}
                 placeholder="Search characters..."
                 returnKeyType="search"
-                containerStyle={{ marginBottom: spacing.l }}
+                containerStyle={{ flex: 0, marginBottom: spacing.l }}
             />
 
             <FlatList
