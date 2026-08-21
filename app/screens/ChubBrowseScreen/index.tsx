@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router'
 import { useState } from 'react'
 import { FlatList, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -19,7 +18,6 @@ const SOURCE_ID = 'chub'
 
 const ChubBrowseScreen = () => {
     const { spacing } = Theme.useTheme()
-    const router = useRouter()
     const source = CharacterSourceRegistry.get(SOURCE_ID)
 
     const [query, setQuery] = useState('')
@@ -46,7 +44,6 @@ const ChubBrowseScreen = () => {
             }
             await Characters.createCharacterFromSourceCard(fetched)
             Logger.infoToast(`Imported '${item.name}'`)
-            router.back()
         } finally {
             setImportingId(undefined)
         }
