@@ -98,6 +98,7 @@ module.exports = {
             './expo-build-plugins/usercert.plugin.js',
             './expo-build-plugins/rnllama.plugin.js',
             './expo-build-plugins/copyhtp.plugin.js',
+            './expo-build-plugins/gradlewrapper.plugin.js',
         ],
         experiments: {
             typedRoutes: true,
